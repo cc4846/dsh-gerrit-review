@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Gerrit Review",
+    "description": "Track Gerrit changes in the session sidebar: check state, review comments and the diff, hand the ones you pick to the agent, then resolve them on Gerrit.",
+    "detail": "docs/DETAIL.md"
+  },
+  "tab.title": "Gerrit Review",
+  "guide.title": "Track Gerrit changes",
+  "guide.description": "Checks, review comments and the diff, handed to the agent"
+}

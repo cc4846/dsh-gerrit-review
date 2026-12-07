@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Gerrit 评审",
+    "description": "在会话侧栏集中跟踪 Gerrit 变更：检查状态、评审意见与代码差异，勾选要改的意见交给智能体，改完直接在 Gerrit 上标记已解决。",
+    "detail": "docs/DETAIL.zh.md"
+  },
+  "tab.title": "Gerrit 评审",
+  "guide.title": "跟踪 Gerrit 变更",
+  "guide.description": "检查状态、评审意见与差异，把修改建议交给智能体"
+}

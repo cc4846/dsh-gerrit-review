@@ -1,0 +1,5 @@
+# Mounts the Host half. The Client half is loaded by the plugin manifest's
+# `dsh.client` entry, so it needs no row here.
+- insert:
+    - id: gerrit-review
+      name: 'dsh-gerrit-review'

@@ -1,0 +1,62 @@
+{
+  "name": "dsh-gerrit-review",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Track linked Gerrit changes in the session sidebar: checks, review comments and diffs, then hand fixes to the agent and resolve the threads.",
+  "license": "MIT",
+  "author": "cc4846",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cc4846/dsh-gerrit-review.git"
+  },
+  "homepage": "https://github.com/cc4846/dsh-gerrit-review#readme",
+  "bugs": {
+    "url": "https://github.com/cc4846/dsh-gerrit-review/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "gerrit",
+    "code-review",
+    "worktree"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=20"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-modules"
+      ]
+    }
+  }
+}

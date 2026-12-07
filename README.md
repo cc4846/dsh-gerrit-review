@@ -1,0 +1,129 @@
+# dsh-gerrit-review
+
+A DeepSeek Harness plugin that puts Gerrit review work in the session sidebar: track the
+changes you care about, see their check state, votes and inline review comments, hand the
+comments you want fixed to the agent, and resolve them on Gerrit when the fix is done.
+
+![Gerrit Review panel](docs/preview.svg)
+
+## What it does
+
+- **Tracks changes per session.** Paste a change number, a Gerrit link or a `Change-Id` and
+  the change joins this session's list. Each row shows the subject, patch set, vote labels
+  and the check states Gerrit reports.
+- **Reads the review.** Expanding a row loads the inline comments grouped by file, marks the
+  unresolved ones, tags comments from your configured bot accounts, and shows the change's
+  patch with added/removed line colouring.
+- **Hands work to the agent.** Tick the comments you want fixed, press *Hand to agent*, and
+  the panel inserts them into the composer as numbered quotes —
+  `## Review Comment 1`, `file:line`, and the comment text. It never sends for you; you add
+  your own framing and submit.
+- **Closes the loop.** Once the fix is in, select the same comments and press *Resolve*: the
+  plugin posts a review to Gerrit with `unresolved: false` on exactly those threads.
+- **Shows local changes.** The same tab lists `git status` of the session's repository with
+  per-file added/deleted counts, so you can compare the working tree against what Gerrit has.
+- **Isolates tasks in a worktree.** One click creates `../<repo>-cl<number>` on branch
+  `review/cl<number>/ps<patch set>` and applies that patch set into it. Nothing is deleted
+  automatically; removal needs a second confirming click.
+
+Everything is read-only by default except two deliberate writes: resolving comment threads
+and posting a reply. The panel has no +2, submit, abandon or push button.
+
+## Install
+
+The plugin is a plain ESM package with no build step.
+
+```bash
+# From a checkout
+git clone https://github.com/cc4846/dsh-gerrit-review.git
+```
+
+Then in DSH open **Plugins → Add plugin** and point it at the directory — or, from the
+plugin tooling:
+
+```
+plugin_manager  action: install_bundle  target: <absolute path to the checkout>
+```
+
+DSH composes the bundle from the package's `cordis.patch.yml`; nothing else needs editing.
+
+## Configure
+
+Open the sidebar tab **Gerrit Review**, press **Settings**, and fill in three fields.
+
+1. **Gerrit address** — the HTTP front end, including the port, for example
+   `http://gerrit.example.com:8088`. The plugin talks to `/a/...` on this base, so it must be
+   the address where Gerrit's authenticated REST API answers.
+2. **Username** — your Gerrit account name (the one in the change list, not your e-mail).
+3. **HTTP password** — generate it in Gerrit under **Settings → HTTP Credentials →
+   Generate new password**. Paste it once. It is stored through the DSH credentials service
+   under the reference `GERRIT_HTTP_PASSWORD` and never written to this plugin's own files;
+   the panel can tell you whether a password is stored but can never read it back.
+
+Press **Test connection** to confirm; the panel shows the Gerrit version it found.
+
+Optional settings live in the plugin's configuration block:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `botAuthors` | `[]` | Accounts treated as automated reviewers, matched against Gerrit username, e-mail and display name. Their comments get an **AI** tag and the *Only unresolved AI comments* button. Empty by default — nothing is assumed. |
+| `defaultQuery` | `is:open` | Reserved for the search box. |
+| `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
+| `resolveMessage` | `''` | Optional message posted alongside a resolve action. |
+| `baseUrl` / `username` | `''` | Initial values for the settings form, useful when the plugin is pre-provisioned. |
+
+## The review loop
+
+```
+Gerrit change  →  panel reads comments  →  you tick what to fix  →  quotes land in the composer
+                                                                          ↓
+                          Gerrit shows the threads resolved  ←  you press Resolve  ←  agent fixes, you review
+```
+
+The handoff is deliberately manual: the plugin puts text in your composer and leaves the
+caret there. Nothing is submitted on your behalf, and the agent's output comes back to you
+for review before anything touches Gerrit.
+
+## Worktrees
+
+`Create worktree` is how two review tasks stay apart. The plugin runs
+
+```
+git worktree add --detach -b review/cl<number>/ps<patch set> ../<repo>-cl<number> HEAD
+```
+
+then applies the change's patch into the new tree with `git apply --3way`. The tree is a
+separate directory, so edits for one review never mix with another. It is created once and
+stays until you remove it; the panel asks for a second click before deleting anything.
+
+## Agent tool
+
+The Host half registers one tool, `gerrit_review`. The agent can call it with a change number
+to read the comments (optionally `unresolvedOnly: true`) plus the change subject and URL, so
+it can pull the full thread after you hand over a summary. It reads; it never writes.
+
+## Requirements
+
+- DSH `>=0.2.2-rc.3 <0.3.0`
+- Node `>=20` (the bundled runtime satisfies this)
+- A Gerrit with the REST API enabled and an HTTP password for your account
+- `git` on `PATH` for the local-changes and worktree features
+
+## Notes and limits
+
+- **HTTP, not SSH.** Gerrit's SSH review commands cannot carry the `unresolved` flag, so the
+  resolve step needs the REST API. This plugin therefore has no SSH transport at all: if your
+  Gerrit exposes only port 29418, it reports that it cannot reach the address rather than
+  half-working.
+- **No SSH key handling.** The plugin never reads or copies a private key. Its git calls use
+  whatever identity your environment already has.
+- **One change, one ref key.** Changes are keyed `gerrit:<host>/<project>#<number>`, so the
+  same change number in two projects stays two rows.
+- **Patches come over REST**, base64-decoded from `/revisions/<rev>/patch`. Nothing is fetched
+  through `refs/changes/…`, which is why no SSH access is required for the diff view either.
+- Tracked changes and worktree records live in `~/.dsh/gerrit-review/state.json`. Credentials
+  do not.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
