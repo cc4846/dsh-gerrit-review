@@ -1,5 +1,7 @@
 # dsh-gerrit-review
 
+**English** · [简体中文](README.zh.md)
+
 A DeepSeek Harness plugin that puts Gerrit review work in the session sidebar: track the
 changes you care about, see their check state, votes and inline review comments, hand the
 comments you want fixed to the agent, and resolve them on Gerrit when the fix is done.

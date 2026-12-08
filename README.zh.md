@@ -1,5 +1,7 @@
 # dsh-gerrit-review
 
+[English](README.md) · **简体中文**
+
 一个 DeepSeek Harness 插件：把 Gerrit 评审工作收进会话侧栏。跟踪关心的 change，看检查状态、
 投票和行内评审意见，把要改的意见交给智能体，改完在 Gerrit 上标记已解决。
 
