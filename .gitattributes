@@ -1,1 +1,6 @@
 * text=auto eol=lf
+
+# The release zip is an installable plugin folder: keep CI and git metadata out of it.
+/.github/ export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

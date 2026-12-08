@@ -1,0 +1,41 @@
+name: Release
+
+# Publishing a release in the GitHub UI creates the tag if it does not exist yet, then this
+# workflow packages the checked-out tree and attaches the zip to that same release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the released tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Require the tag to match package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::package.json says $version but the release tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build the installable zip
+        run: |
+          git archive --format=zip \
+            --prefix="dsh-gerrit-review-${VERSION}/" \
+            -o "dsh-gerrit-review-${VERSION}.zip" \
+            HEAD
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "dsh-gerrit-review-${VERSION}.zip" --clobber
