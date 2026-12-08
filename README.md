@@ -9,15 +9,19 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
 ## What it does
 
 - **Tracks changes per session.** Paste a change number, a Gerrit link or a `Change-Id` and
-  the change joins this session's list. Each row shows the subject, patch set, vote labels
-  and the check states Gerrit reports.
+  the change joins this session's list. Each row shows the subject, patch set, owner, vote
+  labels and the check states Gerrit reports.
+- **Finds what you have not tracked yet.** *Search* runs a Gerrit query — the box's text, or
+  `defaultQuery` when it is empty — and lists matches with a *Track* button each.
 - **Reads the review.** Expanding a row loads the inline comments grouped by file, marks the
   unresolved ones, tags comments from your configured bot accounts, and shows the change's
   patch with added/removed line colouring.
 - **Hands work to the agent.** Tick the comments you want fixed, press *Hand to agent*, and
   the panel inserts them into the composer as numbered quotes —
   `## Review Comment 1`, `file:line`, and the comment text. It never sends for you; you add
-  your own framing and submit.
+  your own framing and submit. If the composer cannot take a quote — the input is busy, or
+  the conversation service is not there — the same text is written to
+  `.scratch/gerrit-review-<change>.md` instead, so the handoff is never silently lost.
 - **Closes the loop.** Once the fix is in, select the same comments and press *Resolve*: the
   plugin posts a review to Gerrit with `unresolved: false` on exactly those threads.
 - **Shows local changes.** The same tab lists `git status` of the session's repository with
@@ -67,9 +71,10 @@ Optional settings live in the plugin's configuration block:
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `botAuthors` | `[]` | Accounts treated as automated reviewers, matched against Gerrit username, e-mail and display name. Their comments get an **AI** tag and the *Only unresolved AI comments* button. Empty by default — nothing is assumed. |
-| `defaultQuery` | `is:open` | Reserved for the search box. |
+| `defaultQuery` | `is:open` | The query the Search button runs when the box is empty. |
 | `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
 | `resolveMessage` | `''` | Optional message posted alongside a resolve action. |
+| `pollIntervalMs` | `60000` | How often an open panel repaints itself. Floored at 60 s because each tick costs one Gerrit round trip per tracked change; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
 | `baseUrl` / `username` | `''` | Initial values for the settings form, useful when the plugin is pre-provisioned. |
 
 ## The review loop
