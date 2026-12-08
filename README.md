@@ -13,6 +13,10 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
 - **Tracks changes per session.** Paste a change number, a Gerrit link or a `Change-Id` and
   the change joins this session's list. Each row shows the subject, patch set, owner, vote
   labels and the check states Gerrit reports.
+- **Starts with your own work.** The panel opens on the changes Gerrit considers yours, grouped
+  like Gerrit's *Your* menu: awaiting your attention, submitted by you, waiting on your review,
+  and ones you are CC'd on. One click tracks any of them, so other people's changes only show
+  up when you search for them. The list is cached for 20 seconds; *Refresh* forces a fresh read.
 - **Finds what you have not tracked yet.** *Search* runs a Gerrit query — the box's text, or
   `defaultQuery` when it is empty — and lists matches with a *Track* button each.
 - **Reads the review.** Expanding a row loads the inline comments grouped by file, marks the
@@ -24,8 +28,10 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   your own framing and submit. If the composer cannot take a quote — the input is busy, or
   the conversation service is not there — the same text is written to
   `.scratch/gerrit-review-<change>.md` instead, so the handoff is never silently lost.
-- **Closes the loop.** Once the fix is in, select the same comments and press *Resolve*: the
-  plugin posts a review to Gerrit with `unresolved: false` on exactly those threads.
+- **Closes the loop.** Once the fix is in you can answer the comment where it lives: every
+  comment has a *Reply* link, and on an unresolved thread *Send and resolve* posts your answer
+  as a reply to that comment and marks the thread resolved in the same review. Ticking a batch
+  and pressing *Resolve* still works for fixes that need no words.
 - **Shows local changes.** The same tab lists `git status` of the session's repository with
   per-file added/deleted counts, so you can compare the working tree against what Gerrit has.
 - **Isolates tasks in a worktree.** One click creates `../<repo>-cl<number>` on branch
@@ -37,18 +43,29 @@ and posting a reply. The panel has no +2, submit, abandon or push button.
 
 ## Install
 
-The plugin is a plain ESM package with no build step.
+The plugin is a plain ESM package with no build step, so DSH installs it straight from any of
+the sources below. Open **Plugins → Add plugin** and give it the source.
 
-```bash
-# From a checkout
-git clone https://github.com/cc4846/dsh-gerrit-review.git
+1. **GitHub (recommended).** Paste the repository address:
+
+   ```
+   https://github.com/cc4846/dsh-gerrit-review
+   ```
+
+   This follows the default branch; reinstall from the same source to update. Append a
+   `#<ref>` to pin a revision, e.g. `github:cc4846/dsh-gerrit-review#v0.5.0`.
+
+2. **A source download.** `git clone` the repository, or download it as a ZIP and extract it.
+   Enter the absolute path of the extracted directory in the same dialog. Nothing to build.
+
+3. **A release.** Download the package attached to the GitHub release for the version you
+   want, extract it, and install that directory the same way as step 2.
+
+The plugin tooling takes the same sources:
+
 ```
-
-Then in DSH open **Plugins → Add plugin** and point it at the directory — or, from the
-plugin tooling:
-
-```
-plugin_manager  action: install_bundle  target: <absolute path to the checkout>
+plugin_manager  action: install_bundle  target: github:cc4846/dsh-gerrit-review
+plugin_manager  action: install_bundle  target: <absolute path to the directory>
 ```
 
 DSH composes the bundle from the package's `cordis.patch.yml`; nothing else needs editing.
@@ -131,6 +148,9 @@ it can pull the full thread after you hand over a summary. It reads; it never wr
   same change number in two projects stays two rows.
 - **Patches come over REST**, base64-decoded from `/revisions/<rev>/patch`. Nothing is fetched
   through `refs/changes/…`, which is why no SSH access is required for the diff view either.
+- **The "your changes" list is a Gerrit search.** It runs `is:open attention:self`,
+  `owner:self`, `reviewer:self` and `cc:self` in one batch, ten rows each. On a Gerrit older
+  than 3.3 the *Attention* group reports an error and the other three still load.
 - Tracked changes and worktree records live in `~/.dsh/gerrit-review/state.json`. Credentials
   do not.
 

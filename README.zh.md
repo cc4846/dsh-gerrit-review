@@ -11,6 +11,9 @@
 
 - **按会话跟踪 change。** 粘贴 change 号、Gerrit 链接或 `Change-Id`，这条 change 就进入本会话的
   列表。每行显示标题、patch set、提交人、投票标签和 Gerrit 报告的检查状态。
+- **先看你自己的变更。** 面板打开时按 Gerrit 的 *Your* 菜单分组列出与你相关的未合并变更：
+  待你处理、你提交的、等你评审的、以及 CC 给你的。每行一键跟踪，别人的变更只有主动搜索才会出现。
+  列表缓存 20 秒，点 *刷新* 强制重读。
 - **找到还没跟踪的。** 点 *搜索* 会用输入框里的文字（为空时用 `defaultQuery`）走一次 Gerrit 查询，
   列出的每条都带一个 *跟踪* 按钮。
 - **读评审内容。** 展开一行会按文件分组加载行内意见，标出未解决的那些，给配置为自动化账号的评论
@@ -19,8 +22,9 @@
   `## Review Comment 1`、`file:line` 和意见正文。它从不替你发送，你补充自己的说明后再提交。
   如果输入框暂时接不下（正在提交，或会话侧没有该服务），同样的内容会写进
   `.scratch/gerrit-review-<change>.md`，交接不会悄无声息地丢掉。
-- **闭环收尾。** 改完之后勾上同一批意见，点 *标记已解决*：插件会向 Gerrit 提交一次 review，只对
-  这些讨论串写 `unresolved: false`。
+- **闭环收尾。** 改完之后可以在意见原地回答：每条意见都有 *回复* 链接，未解决的讨论串上
+  *发送并解决* 会把你的回复作为该意见的子回复提交，并在同一次 review 里把讨论串标为已解决。
+  不想留言的修改照样可以勾选后点 *标记已解决*。
 - **看本地改动。** 同一个标签页列出会话仓库的 `git status` 与逐文件增删行数，方便和 Gerrit 上的
   内容对照。
 - **用工作树隔离任务。** 一键创建 `../<repo>-cl<number>`，分支 `review/cl<number>/ps<patch set>`，
@@ -31,16 +35,28 @@
 
 ## 安装
 
-插件是纯 ESM 包，没有构建步骤。
+插件是纯 ESM 包，没有构建步骤，DSH 直接按包里的 `cordis.patch.yml` 组装。在 DSH 里打开
+**插件 → 添加插件**，按来源填一种即可。
 
-```bash
-git clone https://github.com/cc4846/dsh-gerrit-review.git
+1. **GitHub（推荐）** —— 填仓库地址：
+
+   ```
+   https://github.com/cc4846/dsh-gerrit-review
+   ```
+
+   跟的是默认分支；升级时用同一个来源再装一次。要锁定版本可以在后面加 `#<分支或标签>`，
+   例如 `github:cc4846/dsh-gerrit-review#v0.5.0`。
+
+2. **源码下载** —— `git clone` 仓库，或在 GitHub 上 *Download ZIP* 后解压，在同一个对话框里
+   填解压目录的绝对路径。不需要编译，也不用打包。
+
+3. **Release 版本** —— 从 GitHub Releases 下载对应版本的包，解压后按第 2 种方式填目录。
+
+用插件工具时这几种来源同样可以：
+
 ```
-
-然后在 DSH 里打开 **插件 → 添加插件**，指向这个目录；或用插件工具：
-
-```
-plugin_manager  action: install_bundle  target: <本地目录的绝对路径>
+plugin_manager  action: install_bundle  target: github:cc4846/dsh-gerrit-review
+plugin_manager  action: install_bundle  target: <目录绝对路径>
 ```
 
 DSH 会依据包里的 `cordis.patch.yml` 组装 bundle，不需要改别的地方。
@@ -113,6 +129,8 @@ Host 侧注册一个工具 `gerrit_review`。智能体可以用 change 号调用
   change 号仍是两行。
 - **补丁走 REST**，从 `/revisions/<rev>/patch` 取回并做 base64 解码。完全不经过
   `refs/changes/…`，这也是差分视图不需要 SSH 权限的原因。
+- **「我的变更」列表就是几条 Gerrit 查询。** 一次跑 `is:open attention:self`、`owner:self`、
+  `reviewer:self`、`cc:self`，每组十行。Gerrit 低于 3.3 时 *待我处理* 组会报错，其余三组照常加载。
 - 跟踪的 change 与工作树记录存放在 `~/.dsh/gerrit-review/state.json`。凭据不在那里。
 
 ## 许可证
