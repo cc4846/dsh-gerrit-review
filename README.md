@@ -55,10 +55,10 @@ DSH composes the bundle from the package's `cordis.patch.yml`; nothing else need
 
 ## Configure
 
-Press the **Gerrit Review** button in a Session's header — it sits left of the schedule
-entry and toggles the panel open and closed. The panel is a right-sidebar tab, so it can also
-be reached from the tab strip or the guide page. Then press **Settings** and fill in three
-fields.
+Press the **Review** button in a Session's header — it sits right of the Session title, after
+the session-manager actions, and toggles the panel open and closed. The panel is a
+right-sidebar tab, so it can also be reached from the tab strip or the guide page. Then press
+**Settings** and fill in three fields.
 
 1. **Gerrit address** — the HTTP front end, including the port, for example
    `http://gerrit.example.com:8088`. The plugin talks to `/a/...` on this base, so it must be
