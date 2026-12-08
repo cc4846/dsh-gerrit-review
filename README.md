@@ -105,7 +105,6 @@ Optional settings live in the plugin's configuration block:
 | `botAuthors` | `[]` | Accounts treated as automated reviewers, matched against Gerrit username, e-mail and display name. Their comments get an **AI** tag and the *Only unresolved AI comments* button. Empty by default — nothing is assumed. |
 | `defaultQuery` | `is:open` | The query the Search button runs when the box is empty. |
 | `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
-| `resolveMessage` | `''` | Optional message posted alongside a resolve action. |
 | `pollIntervalMs` | `60000` | How often an open panel repaints itself. Floored at 60 s because each tick costs one Gerrit round trip per tracked change; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
 | `reminderEnabled` | `true` | Switches the quiet reminder on or off. The same switch appears in the DSH settings form. |
 
