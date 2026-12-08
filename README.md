@@ -17,8 +17,10 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   like Gerrit's *Your* menu: awaiting your attention, submitted by you, waiting on your review,
   and ones you are CC'd on. One click tracks any of them, so other people's changes only show
   up when you search for them. The list is cached for 20 seconds; *Refresh* forces a fresh read.
-- **Finds what you have not tracked yet.** *Search* runs a Gerrit query — the box's text, or
-  `defaultQuery` when it is empty — and lists matches with a *Track* button each.
+- **Finds what you have not tracked yet.** The search box has three scopes: *My changes*
+  (`owner`, `reviewer` and `cc` of you), *All open* (`is:open`), and *Custom query* — a Gerrit
+  query of your own. Matches get a *Track* button each, and the result header names the query
+  that actually ran.
 - **Reads the review.** Expanding a row loads the inline comments grouped by file, marks the
   unresolved ones, tags comments from your configured bot accounts, and shows the change's
   patch with added/removed line colouring.
@@ -36,10 +38,15 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   per-file added/deleted counts, so you can compare the working tree against what Gerrit has.
 - **Isolates tasks in a worktree.** One click creates `../<repo>-cl<number>` on branch
   `review/cl<number>/ps<patch set>` and applies that patch set into it. Nothing is deleted
-  automatically; removal needs a second confirming click.
+  automatically; creating and removing both ask for confirmation in a dialog first.
+- **Opens as a floating window.** *Float* moves the tab into a resizable window sized for the
+  screen, so long review comments stay readable when the sidebar column is narrow.
+- **Nudges quietly.** When new unresolved comments appear on a tracked change, a small toast
+  points at them once. It folds itself after 20 seconds and never repeats the same count.
 
-Everything is read-only by default except two deliberate writes: resolving comment threads
-and posting a reply. The panel has no +2, submit, abandon or push button.
+Everything is read-only by default except three deliberate writes: resolving comment threads,
+posting a reply, and creating a worktree on disk. Against Gerrit itself nothing else changes — the
+panel has no +2, submit, abandon or push button.
 
 ## Install
 
