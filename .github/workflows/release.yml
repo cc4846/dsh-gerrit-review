@@ -1,56 +1,81 @@
 name: Release
 
-# Two equivalent triggers:
-#   - pushing a version tag (v0.8.4) builds the zip and publishes the release;
-#   - publishing a release from the GitHub UI does the same for its tag.
-# A release-event workflow has no "Run workflow" button, so the tag push is the
-# one that can be started from a terminal.
+# Manual only: Actions -> Release -> Run workflow, type the version (for example 0.8.5).
+# One run bumps package.json, commits and tags it, pushes both, publishes the GitHub
+# release and attaches the installable zip. Nothing fires on its own.
 on:
-  release:
-    types: [published]
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (X.Y.Z)'
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  package:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the released tag
+      - name: Check out main
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || github.ref_name }}
+          ref: main
+          fetch-depth: 0
 
-      - name: Require the tag to match package.json
+      - name: Validate the requested version
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          tag="${GITHUB_REF_NAME#v}"
-          if [ "$version" != "$tag" ]; then
-            echo "::error::package.json says $version but the release tag is $GITHUB_REF_NAME"
-            exit 1
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::version must look like 1.2.3"; exit 1; }
+          current=$(node -p "require('./package.json').version")
+          if [ "$current" = "$VERSION" ]; then
+            echo "::error::package.json is already at $VERSION"; exit 1
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$VERSION")" ]; then
+            echo "::error::tag v$VERSION already exists"; exit 1
+          fi
+
+      - name: Bump package.json, commit and tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node -e 'const fs = require("fs"); const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")); pkg.version = process.env.VERSION; fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");'
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qam "chore(release): v$VERSION"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              tag -a "v$VERSION" -m "v$VERSION"
+
+      - name: Push the commit and the tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" \
+            HEAD:main "refs/tags/v$VERSION"
 
       - name: Build the installable zip
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           git archive --format=zip \
             --prefix="dsh-gerrit-review-${VERSION}/" \
             -o "dsh-gerrit-review-${VERSION}.zip" \
             HEAD
 
-      - name: Ensure the release exists
+      - name: Create the release with the zip
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" \
-              --title "$GITHUB_REF_NAME" \
-              --generate-notes
-          fi
-
-      - name: Attach the zip to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" "dsh-gerrit-review-${VERSION}.zip" --clobber
+          gh release create "v$VERSION" \
+            --title "v$VERSION" \
+            --generate-notes \
+            "dsh-gerrit-review-${VERSION}.zip"
