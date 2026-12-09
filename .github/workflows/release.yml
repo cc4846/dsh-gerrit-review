@@ -1,14 +1,15 @@
 name: Release
 
-# Manual only: Actions -> Release -> Run workflow, type the version (for example 0.8.5).
-# One run bumps package.json, commits and tags it, pushes both, publishes the GitHub
-# release and attaches the installable zip. Nothing fires on its own.
+# Manual only: Actions -> Release -> Run workflow. Leave the version empty to bump
+# the patch number (0.8.4 -> 0.8.5), or type an exact version such as 0.8.5.
+# One run bumps package.json, commits and tags it, pushes both, publishes the
+# GitHub release and attaches the installable zip. Nothing fires on its own.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (X.Y.Z)'
-        required: true
+        description: 'Stable version, e.g. 0.8.5 (without v) · 留空自动 patch +1'
+        required: false
         type: string
 
 permissions:
@@ -28,12 +29,22 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Validate the requested version
+      - name: Resolve the version
         env:
-          VERSION: ${{ inputs.version }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            version="$REQUESTED"
+          else
+            version=$(node -p 'const p = require("./package.json"); p.version.replace(/(\d+)\.(\d+)\.(\d+)/, (m, a, b, c) => `${a}.${b}.${Number(c) + 1}`)')
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Releasing $version"
+
+      - name: Validate the version
         run: |
           echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
-            echo "::error::version must look like 1.2.3"; exit 1; }
+            echo "::error::version must look like 1.2.3 (without v)"; exit 1; }
           current=$(node -p "require('./package.json').version")
           if [ "$current" = "$VERSION" ]; then
             echo "::error::package.json is already at $VERSION"; exit 1
@@ -43,8 +54,6 @@ jobs:
           fi
 
       - name: Bump package.json, commit and tag
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           node -e 'const fs = require("fs"); const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")); pkg.version = process.env.VERSION; fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");'
           git -c user.name="github-actions[bot]" \
@@ -55,15 +64,11 @@ jobs:
               tag -a "v$VERSION" -m "v$VERSION"
 
       - name: Push the commit and the tag
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" \
             HEAD:main "refs/tags/v$VERSION"
 
       - name: Build the installable zip
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           git archive --format=zip \
             --prefix="dsh-gerrit-review-${VERSION}/" \
@@ -73,7 +78,6 @@ jobs:
       - name: Create the release with the zip
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
         run: |
           gh release create "v$VERSION" \
             --title "v$VERSION" \
