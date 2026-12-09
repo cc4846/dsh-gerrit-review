@@ -38,7 +38,7 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   screen, so long review comments stay readable when the sidebar column is narrow.
 - **Nudges quietly.** When new unresolved comments appear on a tracked change, a small toast
   points at them once. It folds itself after 20 seconds and never repeats the same count. The reminder can be switched
-off in the plugin's settings.
+off on the plugin's configuration page.
 
 Everything is read-only by default except two deliberate writes: resolving comment threads and
 posting a reply. Against Gerrit itself nothing else changes — the panel has no +2, submit,
@@ -79,26 +79,30 @@ Press the **Review** button in a Session's header — it sits right of the Sessi
 the session-manager actions, and toggles the panel open and closed. The panel is a
 right-sidebar tab, so it can also be reached from the tab strip or the guide page.
 
-Address, username and password are a **one-time configuration** kept by DSH; the review panel
-itself has no settings form. Open **Settings → Plugins → Gerrit Review** (the detail page on
-the right) and fill in three fields.
+Address, username, password and the quiet reminder are a **one-time configuration** kept by
+DSH in the plugin's configuration; the review panel itself has no settings form:
 
-1. **Gerrit address** — the HTTP front end, including the port, for example
-   `http://gerrit.example.com:8088`. The plugin talks to `/a/...` on this base, so it must be
-   the address where Gerrit's authenticated REST API answers.
-2. **Username** — your Gerrit account name (the one in the change list, not your e-mail).
-3. **HTTP password** — generate it in Gerrit under **Settings → HTTP Credentials →
-   Generate new password**. Paste it once. It is stored through the DSH credentials service
-   under the reference `GERRIT_HTTP_PASSWORD` and never written to this plugin's own files.
+1. Open the **Plugins** page in the DSH sidebar and open the **dsh-gerrit-review** bundle page.
+2. Press **Configure** on the **gerrit-review** row.
+3. Fill in the **Gerrit address**, **Username** and **HTTP password**, switch the **quiet
+   reminder** on or off, and press **Save**.
 
-The same form has a **Quiet reminders** switch, on by default: when new unresolved comments
-appear on a tracked change, a toast points at them once. Turn it off to stop the nudges;
-nothing else about the panel changes.
+- **Gerrit address** — the HTTP front end, including the port, for example
+  `http://gerrit.example.com:8088`. The plugin talks to `/a/...` on this base, so it must be
+  the address where Gerrit's authenticated REST API answers.
+- **Username** — your Gerrit account name (the one in the change list, not your e-mail).
+- **HTTP password** — generate it in Gerrit under **Settings → HTTP Credentials →
+  Generate new password**. The password box is write-only: saving again with the box left
+  empty keeps the stored value and never shows it back. A `GERRIT_HTTP_PASSWORD` environment
+  variable, when configured, takes priority for headless use.
+- **Quiet reminder** — on by default: when new unresolved comments appear on a tracked change,
+  a toast points at them once. Turn it off to stop the nudges; nothing else changes.
 
-Until the three fields are set the panel shows a hint pointing at that settings page; press
+Until the connection is configured the panel shows a hint pointing at the Plugins page; press
 **Refresh** after saving.
 
-Optional settings live in the plugin's configuration block:
+Optional settings are not on the form; they live in the plugin's configuration block
+(`cordis.patch.yml`) and need a plugin restart:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -106,7 +110,6 @@ Optional settings live in the plugin's configuration block:
 | `defaultQuery` | `is:open` | The query the Search button runs when the box is empty. |
 | `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
 | `pollIntervalMs` | `60000` | How often an open panel repaints itself. Floored at 60 s because each tick costs one Gerrit round trip per tracked change; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
-| `reminderEnabled` | `true` | Switches the quiet reminder on or off. The same switch appears in the DSH settings form. |
 
 ## The review loop
 
@@ -147,8 +150,8 @@ it can pull the full thread after you hand over a summary. It reads; it never wr
 - **The "your changes" list is a Gerrit search.** It runs `is:open attention:self`,
   `owner:self`, `reviewer:self` and `cc:self` in one batch, ten rows each. On a Gerrit older
   than 3.3 the *Attention* group reports an error and the other three still load.
-- Tracked changes live in `~/.dsh/gerrit-review/state.json`. The address and username live in
-  the plugin configuration; the HTTP password lives in the DSH credentials service.
+- Tracked changes live in `~/.dsh/gerrit-review/state.json`. All three live in the plugin
+  configuration (a configured `GERRIT_HTTP_PASSWORD` environment variable takes priority).
 
 ## Licence
 

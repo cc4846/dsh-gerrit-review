@@ -29,7 +29,7 @@
 - **可浮动成独立窗口。** 点 *浮动* 把标签页移入一个按屏幕尺寸调整的可缩放窗口，侧栏列太窄时
   也能舒服地读长评审意见。
 - **安静地提醒。** 已跟踪的 change 上出现新的未解决意见时，右下角会浮出一次小提示；20 秒后
-  自动收起，同一个数量不会反复打扰。提醒的开关在 DSH 的插件设置里。
+  自动收起，同一个数量不会反复打扰。提醒的开关在插件配置表单里。
 
 除两处刻意的写操作——标记讨论串已解决、提交一条回复——其余都是只读。
 对 Gerrit 本身不会做别的改动：面板没有 +2、提交、废弃或 push 按钮。
@@ -67,22 +67,24 @@ DSH 会依据包里的 `cordis.patch.yml` 组装 bundle，不需要改别的地�
 点会话标题栏上的 **评审** 按钮（在会话标题右侧、会话管理图标之后，点一下展开、再点一下收起）就能打开面板；
 它本质上是右侧栏的一个标签页，也可以从标签栏或引导页进入。
 
-地址、用户名和密码是**一次性配置**，放在 DSH 里，评审面板本身没有设置表单：打开
-**设置 → 插件 → Gerrit Review**（右侧详情页），填三项。
+地址、用户名、密码和安静提醒是一份**一次性配置**，放在 DSH 的插件配置里，评审面板本身没有设置表单：
 
-1. **Gerrit 地址** —— HTTP 前端地址，要带端口，例如 `http://gerrit.example.com:8088`。插件向
-   这个地址下的 `/a/...` 发请求，所以它必须是 Gerrit 认证 REST API 真正应答的地址。
-2. **用户名** —— 你的 Gerrit 账号名（change 列表里显示的那个，不是邮箱）。
-3. **HTTP password** —— 在 Gerrit 的 **Settings → HTTP Credentials → Generate new password**
-   生成。粘贴一次即可。它由 DSH 的凭据服务保存，引用名 `GERRIT_HTTP_PASSWORD`，绝不写进插件
-   自己的文件。
+1. 打开 DSH 侧栏的 **插件** 页，找到 **dsh-gerrit-review**，点开它的发布包页面；
+2. 在行 **gerrit-review** 上点 **配置**（Configure）；
+3. 填 **Gerrit 地址**、**用户名**、**HTTP password**，按需开关 **安静提醒**，点 **保存**。
 
-同一个表单里还有 **安静提醒** 开关（默认开启）：跟踪的 change 出现新的未解决意见时，右下角浮出
-一次提示；关掉后不再打扰，面板其余功能不变。
+- **Gerrit 地址** —— HTTP 前端地址，要带端口，例如 `http://gerrit.example.com:8088`。插件向
+  这个地址下的 `/a/...` 发请求，所以它必须是 Gerrit 认证 REST API 真正应答的地址。
+- **用户名** —— 你的 Gerrit 账号名（change 列表里显示的那个，不是邮箱）。
+- **HTTP password** —— 在 Gerrit 的 **Settings → HTTP Credentials → Generate new password**
+  生成。密码框只写：保存后留空表示保持原值，不会把密码读回界面。若 DSH 里另有凭据
+  `GERRIT_HTTP_PASSWORD`（环境变量），它优先于表单里的密码，供 CLI 或无界面场景使用。
+- **安静提醒** —— 默认开启：跟踪的 change 出现新的未解决意见时，右下角浮出一次提示；关掉后
+  不再打扰，面板其余功能不变。
 
-未配置时面板顶部会给出提示并指向上面的设置页，填完点 **刷新** 即可。
+未配置时面板顶部会给出提示并指向 Plugins 页的配置入口，填完点 **刷新** 即可。
 
-其余可选项在插件的配置块里：
+其余可选项不在表单里，写在插件的配置块（`cordis.patch.yml`）中，改完重启插件生效：
 
 | 键 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -90,7 +92,6 @@ DSH 会依据包里的 `cordis.patch.yml` 组装 bundle，不需要改别的地�
 | `defaultQuery` | `is:open` | 搜索框为空时点「搜索」实际执行的查询。 |
 | `diffLimitLines` | `2000` | 面板渲染补丁的行数上限，超出截断。硬上限 20000。 |
 | `pollIntervalMs` | `60000` | 面板打开时自动刷新的间隔，下限 60 秒（每次刷新都要为每个在跟踪的变更打一次 Gerrit），设为 `0` 则关闭自动刷新、只保留手动刷新按钮。面板不可见时间隔翻倍，最长十分钟。 |
-| `reminderEnabled` | `true` | 安静提醒的开关。DSH 设置页里同一个表单会直接改它。 |
 
 ## 评审闭环
 
@@ -125,7 +126,7 @@ Host 侧注册一个工具 `gerrit_review`。智能体可以用 change 号调用
   `refs/changes/…`，这也是差分视图不需要 SSH 权限的原因。
 - **「我的变更」列表就是几条 Gerrit 查询。** 一次跑 `is:open attention:self`、`owner:self`、
   `reviewer:self`、`cc:self`，每组十行。Gerrit 低于 3.3 时 *待我处理* 组会报错，其余三组照常加载。
-- 跟踪的 change 存放在 `~/.dsh/gerrit-review/state.json`。地址与用户名在插件配置里，HTTP password 在 DSH 凭据服务里。
+- 跟踪的 change 存放在 `~/.dsh/gerrit-review/state.json`。地址、用户名和 HTTP password 都在插件配置里（密码也可由 `GERRIT_HTTP_PASSWORD` 环境变量提供，已配置时优先）。
 
 ## 许可证
 
