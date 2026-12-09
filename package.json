@@ -1,6 +1,6 @@
 {
   "name": "dsh-gerrit-review",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": false,
   "type": "module",
   "description": "Track linked Gerrit changes in the session sidebar: checks, review comments and diffs, then hand fixes to the agent and resolve the threads. · 在会话侧栏集中跟踪 Gerrit 变更：检查状态、评审意见与代码差异，勾选要改的意见交给智能体，改完直接标记已解决。",

@@ -100,6 +100,10 @@ settings form:
 - **Quiet reminder** — on by default: when new unresolved comments appear on a tracked change,
   a toast points at them once. Turn it off to stop the nudges; nothing else changes.
 
+**Test connection** probes the address and credentials with the values currently in the boxes,
+without saving them; the verdict (works, 401, unreachable, not Gerrit) appears right under the
+buttons. An empty password box is tested with the stored secret, exactly what Save would keep.
+
 Until the connection is configured the panel shows a hint pointing at **Settings → Gerrit
 Review**; press **Refresh** after saving.
 
