@@ -1,10 +1,15 @@
 name: Release
 
-# Publishing a release in the GitHub UI creates the tag if it does not exist yet, then this
-# workflow packages the checked-out tree and attaches the zip to that same release.
+# Two equivalent triggers:
+#   - pushing a version tag (v0.8.4) builds the zip and publishes the release;
+#   - publishing a release from the GitHub UI does the same for its tag.
+# A release-event workflow has no "Run workflow" button, so the tag push is the
+# one that can be started from a terminal.
 on:
   release:
     types: [published]
+  push:
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -16,7 +21,7 @@ jobs:
       - name: Check out the released tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.ref_name }}
 
       - name: Require the tag to match package.json
         run: |
@@ -34,6 +39,16 @@ jobs:
             --prefix="dsh-gerrit-review-${VERSION}/" \
             -o "dsh-gerrit-review-${VERSION}.zip" \
             HEAD
+
+      - name: Ensure the release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes
+          fi
 
       - name: Attach the zip to the release
         env:
