@@ -103,6 +103,11 @@ settings form:
 Until the connection is configured the panel shows a hint pointing at **Settings → Gerrit
 Review**; press **Refresh** after saving.
 
+The section is driven by the plugin's own configuration endpoints, not by DSH's settings
+namespace — a third-party bundle does not get one — so the form is always there and always
+saves. The same form is also reachable from the **Plugins** page through the `gerrit-review`
+row's **Configure** control.
+
 Optional settings are not on the form; they live in the plugin's configuration block
 (`cordis.patch.yml`) and need a plugin restart:
 
