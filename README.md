@@ -80,11 +80,13 @@ the session-manager actions, and toggles the panel open and closed. The panel is
 right-sidebar tab, so it can also be reached from the tab strip or the guide page.
 
 Address, username, password and the quiet reminder are a **one-time configuration** kept by
-DSH in the plugin's configuration; the review panel itself has no settings form:
+DSH in the plugin's settings and shared by every Session; the review panel itself has no
+settings form:
 
-1. Open the **Plugins** page in the DSH sidebar and open the **dsh-gerrit-review** bundle page.
-2. Press **Configure** on the **gerrit-review** row.
-3. Fill in the **Gerrit address**, **Username** and **HTTP password**, switch the **quiet
+1. Open the DSH **Settings** dialog and pick **Gerrit Review** on its left (the plugin ships
+   that section; the **Plugins** page's **Configure** control on the **gerrit-review** row
+   opens the same form).
+2. Fill in the **Gerrit address**, **Username** and **HTTP password**, switch the **quiet
    reminder** on or off, and press **Save**.
 
 - **Gerrit address** — the HTTP front end, including the port, for example
@@ -98,8 +100,8 @@ DSH in the plugin's configuration; the review panel itself has no settings form:
 - **Quiet reminder** — on by default: when new unresolved comments appear on a tracked change,
   a toast points at them once. Turn it off to stop the nudges; nothing else changes.
 
-Until the connection is configured the panel shows a hint pointing at the Plugins page; press
-**Refresh** after saving.
+Until the connection is configured the panel shows a hint pointing at **Settings → Gerrit
+Review**; press **Refresh** after saving.
 
 Optional settings are not on the form; they live in the plugin's configuration block
 (`cordis.patch.yml`) and need a plugin restart:
