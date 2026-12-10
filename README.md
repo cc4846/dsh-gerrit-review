@@ -36,9 +36,14 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   and pressing *Resolve* still works for fixes that need no words.
 - **Opens as a floating window.** *Float* moves the tab into a resizable window sized for the
   screen, so long review comments stay readable when the sidebar column is narrow.
-- **Nudges quietly.** When new unresolved comments appear on a tracked change, a small toast
-  points at them once. It folds itself after 20 seconds and never repeats the same count. The reminder can be switched
-off on the plugin's configuration page.
+- **Reads before it tracks.** Every row under *My changes* shows how many comments are still
+  unresolved and opens them in place, so deciding whether a change deserves attention never
+  requires pinning it into the Session first. Tracking is what you do once you want to reply,
+  resolve, or hand a comment to the agent.
+- **Nudges quietly.** When a change waiting on you — *waiting on me* or *review requested* —
+  gains unresolved comments, a small toast points at them once, tracked or not. It folds
+  itself after 20 seconds and never repeats the same count. The reminder can be switched off
+  on the plugin's configuration page.
 
 Everything is read-only by default except two deliberate writes: resolving comment threads and
 posting a reply. Against Gerrit itself nothing else changes — the panel has no +2, submit,
@@ -97,8 +102,9 @@ settings form:
   Generate new password**. The password box is write-only: saving again with the box left
   empty keeps the stored value and never shows it back. A `GERRIT_HTTP_PASSWORD` environment
   variable, when configured, takes priority for headless use.
-- **Quiet reminder** — on by default: when new unresolved comments appear on a tracked change,
-  a toast points at them once. Turn it off to stop the nudges; nothing else changes.
+- **Quiet reminder** — on by default: when a change waiting on you gains unresolved comments, a
+  toast points at them once, without tracking it first. Turn it off to stop the nudges; nothing
+  else changes.
 
 **Test connection** probes the address and credentials with the values currently in the boxes,
 without saving them; the verdict (works, 401, unreachable, not Gerrit) appears right under the
