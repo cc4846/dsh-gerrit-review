@@ -17,6 +17,8 @@ comments you want fixed to the agent, and resolve them on Gerrit when the fix is
   like Gerrit's *Your* menu: awaiting your attention, submitted by you, waiting on your review,
   and ones you are CC'd on. One click tracks any of them, so other people's changes only show
   up when you search for them. The list is cached for 20 seconds; *Refresh* forces a fresh read.
+  Once tracked, a change leaves this queue and the search results and lives only under
+  *Tracked*, so it never shows up twice.
 - **Finds what you have not tracked yet.** The search box has three scopes: *My changes*
   (`owner`, `reviewer` and `cc` of you), *All open* (`is:open`), and *Custom query* — a Gerrit
   query of your own. Matches get a *Track* button each, and the result header names the query
