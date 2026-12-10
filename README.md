@@ -84,15 +84,16 @@ Press the **Review** button in a Session's header — it sits right of the Sessi
 the session-manager actions, and toggles the panel open and closed. The panel is a
 right-sidebar tab, so it can also be reached from the tab strip or the guide page.
 
-Address, username, password and the quiet reminder are a **one-time configuration** kept by
-DSH in the plugin's settings and shared by every Session; the review panel itself has no
-settings form:
+Address, username, password, the refresh cadence and the quiet reminder are a **one-time
+configuration** kept by DSH in the plugin's settings and shared by every Session; the review
+panel itself has no settings form:
 
 1. Open the DSH **Settings** dialog and pick **Gerrit Review** on its left (the plugin ships
    that section; the **Plugins** page's **Configure** control on the **gerrit-review** row
    opens the same form).
-2. Fill in the **Gerrit address**, **Username** and **HTTP password**, switch the **quiet
-   reminder** on or off, and press **Save**.
+2. Fill in the **Gerrit address**, **Username** and **HTTP password**, set the **refresh
+   interval** (seconds, `0` = manual only), switch the **quiet reminder** on or off, and press
+   **Save**.
 
 - **Gerrit address** — the HTTP front end, including the port, for example
   `http://gerrit.example.com:8088`. The plugin talks to `/a/...` on this base, so it must be
@@ -126,7 +127,7 @@ Optional settings are not on the form; they live in the plugin's configuration b
 | `botAuthors` | `[]` | Accounts treated as automated reviewers, matched against Gerrit username, e-mail and display name. Their comments get an **AI** tag and the *Only unresolved AI comments* button. Empty by default — nothing is assumed. |
 | `defaultQuery` | `is:open` | The query the Search button runs when the box is empty. |
 | `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
-| `pollIntervalMs` | `60000` | How often an open panel repaints itself. Floored at 60 s because each tick costs one Gerrit round trip per tracked change; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
+| `pollIntervalMs` | `180000` | How often an open panel repaints itself, in milliseconds. The Settings form edits it in seconds between 30 and 1800; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
 
 ## The review loop
 
