@@ -149,6 +149,34 @@ The Host half registers one tool, `gerrit_review`. The agent can call it with a 
 to read the comments (optionally `unresolvedOnly: true`) plus the change subject and URL, so
 it can pull the full thread after you hand over a summary. It reads; it never writes.
 
+## Use from Codex / ChatGPT desktop
+
+`codex/` in this repository is the same review capability as a Codex plugin: a stdio MCP
+server (`codex/lib/mcp-server.js`) plus a skill (`codex/skills/gerrit-review/SKILL.md`),
+sharing `lib/gerrit-core.js` with the sidebar.
+
+```bash
+# from the repository root: register the repo as a marketplace, then install
+codex plugin marketplace add .
+codex plugin add gerrit-review@dsh-gerrit-review
+```
+
+After that, ask Codex for "what is waiting on my Gerrit review" or "fix the comments on
+change 12345" and it works through the ten MCP tools (`gerrit_my_changes`,
+`gerrit_change_detail`, `gerrit_reply`, …).
+
+Configuration comes from the MCP environment (`GERRIT_URL`, `GERRIT_USERNAME`,
+`GERRIT_HTTP_PASSWORD`) or `%APPDATA%\dsh-gerrit-review\config.json`
+(`~/.config/dsh-gerrit-review/config.json` on Linux/macOS). Environment variables win, and
+the file can be the same one the sidebar uses.
+
+Limits: ChatGPT desktop and Codex have no sidebar UI, only skills + MCP, so the conversational
+review loop works (list, search, detail, patch, reply, Done, handoff) while the panel, the
+floating window and the notifications stay DSH-only.
+
+After changing the shared core, run `node tools/sync-codex.mjs` to refresh `codex/lib/`;
+`--check` pins the bundle in CI.
+
 ## Requirements
 
 - DSH `>=0.2.2-rc.3 <0.3.0`

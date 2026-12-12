@@ -1,0 +1,8 @@
+{
+  "name": "gerrit-review-codex",
+  "version": "0.8.8",
+  "private": true,
+  "type": "module",
+  "description": "Codex plugin bundle for dsh-gerrit-review: MCP server plus skill.",
+  "license": "MIT"
+}

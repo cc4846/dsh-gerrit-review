@@ -120,6 +120,30 @@ Gerrit change  →  面板读意见  →  你勾选要改的  →  引文进入�
 Host 侧注册一个工具 `gerrit_review`。智能体可以用 change 号调用它，取回意见（可加
 `unresolvedOnly: true`）、change 标题和链接，因此在收到摘要后还能自己拉完整讨论串。它只读，不写。
 
+## 在 Codex / ChatGPT 桌面端使用
+
+仓库里的 `codex/` 是同一份评审能力的 Codex 插件包：一个 stdio MCP 服务器
+（`codex/lib/mcp-server.js`）加一份 skill（`codex/skills/gerrit-review/SKILL.md`），
+与侧边栏共用 `lib/gerrit-core.js`。
+
+```bash
+# 在仓库根目录：注册本仓库为 marketplace，再安装插件
+codex plugin marketplace add .
+codex plugin add gerrit-review@dsh-gerrit-review
+```
+
+装好后在 Codex 里可以直接说「看下待我评审的 Gerrit 变更」「这条 change 的意见帮我改掉」，
+它会调用 `gerrit_my_changes`、`gerrit_change_detail`、`gerrit_reply` 等 10 个 MCP 工具。
+
+配置走 MCP 环境变量（`GERRIT_URL`、`GERRIT_USERNAME`、`GERRIT_HTTP_PASSWORD`），或写
+`%APPDATA%\dsh-gerrit-review\config.json`（Linux/macOS 为
+`~/.config/dsh-gerrit-review/config.json`）。环境变量优先，可与侧边栏共用同一份配置。
+
+边界：ChatGPT 桌面端 / Codex 没有侧边栏 UI，只有 skills + MCP，所以这里能复刻「对话式评审」
+（列表、搜索、详情、补丁、回复、Done、交接），面板、浮动窗、通知这些界面能力只在 DSH 里。
+
+修改共享核心后跑 `node tools/sync-codex.mjs` 同步 `codex/lib/`，`--check` 供 CI 校验漂移。
+
 ## 环境要求
 
 - DSH `>=0.2.2-rc.3 <0.3.0`

@@ -1,0 +1,39 @@
+{
+  "name": "gerrit-review",
+  "version": "0.8.8",
+  "description": "Review Gerrit changes without leaving Codex: your queue, comment threads, replies, Done flags and a handoff note.",
+  "author": {
+    "name": "cc4846"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gerrit",
+    "code-review",
+    "mcp",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Gerrit Review",
+    "shortDescription": "Review Gerrit changes from Codex",
+    "longDescription": "List the Gerrit changes you own or review, read their comment threads with Gerrit's own resolution state, review the patch, reply inside a thread, mark threads Done, and write a handoff note for the coding agent. Configuration lives in the MCP server environment (GERRIT_URL, GERRIT_USERNAME, GERRIT_HTTP_PASSWORD) or in a small config file, so the same account as the DSH sidebar works.",
+    "developerName": "cc4846",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/cc4846/dsh-gerrit-review",
+    "supportURL": "https://github.com/cc4846/dsh-gerrit-review/issues",
+    "privacyPolicyURL": "https://github.com/cc4846/dsh-gerrit-review",
+    "termsOfServiceURL": "https://github.com/cc4846/dsh-gerrit-review",
+    "brandColor": "#2563EB",
+    "defaultPrompt": [
+      "What is waiting on my Gerrit review?",
+      "Read the comments on change 12345 and fix them",
+      "Reply to the open threads on my Gerrit change"
+    ],
+    "screenshots": []
+  }
+}
