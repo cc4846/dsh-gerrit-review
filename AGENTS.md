@@ -9,12 +9,14 @@ plugin lands on the long-lived **`bugfix`** branch, never straight on `main`.
   committed on the same branch, so the outstanding fixes stay in one place.
 - Do **not** change `package.json` `version`, create tags, or publish a GitHub
   release from `bugfix`. Those belong to the release step on `main`.
-- One fix is **not** a release. A batch of fixes accumulates on `bugfix` and
-  ships as a single version bump after the merge — never bump the version per
-  fix, and never announce a release mid-batch.
-- The maintainer decides when `bugfix` is merged into `main`. Only after that
-  merge does a release happen: bump the version on `main`, push the tag, and let
-  the release workflow build the package.
+- One fix is **not** a release. A batch of fixes accumulates on `bugfix`; when
+  it is eventually released it takes a single version bump — never bump the
+  version per fix, and never announce a release mid-batch.
+- The maintainer decides when `bugfix` is merged into `main`. Merging is **not**
+  a release: after the merge the version stays as it was, and that merged code
+  is simply what runs (install it into the profile as-is).
+- A version bump, tag and GitHub release happen only when the maintainer
+  explicitly asks for a release (发版 / 出个版本). Never bump on a merge.
 - Installing a local build from `bugfix` into the DSH profile is fine for
   testing; it keeps the released version number, so the running copy and the
   repository do not drift into a second numbering scheme.
@@ -26,8 +28,8 @@ plugin lands on the long-lived **`bugfix`** branch, never straight on `main`.
    outside the repository.
 3. Commit with a conventional message; push `bugfix` to origin.
 4. The maintainer merges `bugfix` into `main`.
-5. Release on `main`: bump `version`, tag, and push — the release workflow
-   attaches the package to that tag.
+5. Only when a release is explicitly requested: on `main` bump `version`, tag,
+   and push — the release workflow attaches the package to that tag.
 
 ## Commits
 
