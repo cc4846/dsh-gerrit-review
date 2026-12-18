@@ -92,17 +92,20 @@ DSH 会依据包里的 `cordis.patch.yml` 组装 bundle，不需要改别的地�
 
 未配置时面板顶部会给出提示并指向 **设置 → Gerrit 评审**，填完点 **刷新** 即可。
 
-这个设置板块由插件自己的配置接口驱动，不依赖 DSH 为第三方插件提供的设置命名空间，所以表单
-始终可见、保存始终生效；插件页里 **gerrit-review** 行的 **配置** 打开的是同一个表单。
+在提供 `configForms` 的 DSH 版本上，设置分区和插件页里 **gerrit-review** 行的 **配置** 使用
+同一份原生表单，写入 DSH 设置中的 `gerrit-review` 命名空间。实时字段（地址、用户名、密码、
+刷新间隔和提醒开关）保存后立即生效，无需重启。没有该服务的旧版 Host 仍使用插件自己的表单
+和本地后备存储。
 
-其余可选项不在表单里，写在插件的配置块（`cordis.patch.yml`）中，改完重启插件生效：
+其余可选项写在插件的配置块（`cordis.patch.yml`）中，改完重启插件生效。刷新间隔是例外：
+表单编辑的就是 `pollIntervalMs` 并会即时生效，这里一并列出的是配置块里同样可写的值：
 
 | 键 | 默认值 | 含义 |
 | --- | --- | --- |
 | `botAuthors` | `[]` | 视为自动化评审者的账号，会与 Gerrit 用户名、邮箱、显示名比对。它们的评论会带 **AI** 标签，并启用 *只看未解决的 AI 意见* 按钮。默认空，不做任何预设。 |
 | `defaultQuery` | `is:open` | 搜索框为空时点「搜索」实际执行的查询。 |
 | `diffLimitLines` | `2000` | 面板渲染补丁的行数上限，超出截断。硬上限 20000。 |
-| `pollIntervalMs` | `180000` | 面板打开时自动刷新的间隔（毫秒）。设置表单里按秒填，范围 30–1800；`0` 关闭自动刷新、只保留手动刷新按钮。面板不可见时间隔翻倍，最长十分钟。 |
+| `pollIntervalMs` | `180000` | 面板打开时自动刷新的间隔（毫秒）。设置表单编辑的就是这个字段（按秒填，范围 30–1800），保存后即时生效；`0` 关闭自动刷新、只保留手动刷新按钮。面板不可见时间隔翻倍，最长十分钟。 |
 
 ## 评审闭环
 
@@ -122,7 +125,7 @@ Host 侧注册一个工具 `gerrit_review`。智能体可以用 change 号调用
 
 ## 环境要求
 
-- DSH `>=0.2.2-rc.3 <0.3.0`
+- DSH `>=0.2.2-rc.3 <0.4.0`
 - Node `>=20`（内置运行时满足）
 - 一个启用了 REST API 的 Gerrit，以及你账号的 HTTP password
 
@@ -137,7 +140,7 @@ Host 侧注册一个工具 `gerrit_review`。智能体可以用 change 号调用
   `refs/changes/…`，这也是差分视图不需要 SSH 权限的原因。
 - **「我的变更」列表就是几条 Gerrit 查询。** 一次跑 `is:open attention:self`、`owner:self`、
   `reviewer:self`、`cc:self`，每组十行。Gerrit 低于 3.3 时 *待我处理* 组会报错，其余三组照常加载。
-- 跟踪的 change 存放在 `~/.dsh/gerrit-review/state.json`。地址、用户名和 HTTP password 都在插件配置里（密码也可由 `GERRIT_HTTP_PASSWORD` 环境变量提供，已配置时优先）。
+- 跟踪的 change 存放在 `~/.dsh/gerrit-review/state.json`。地址、用户名和 HTTP password 存在 DSH 的插件配置里（已配置的 `GERRIT_HTTP_PASSWORD` 凭据优先）。首次启动时，旧版本存在该文件 `local` 字段里的连接设置会自动迁入 DSH profile，确认写入成功后清掉旧副本。
 
 ## 许可证
 
