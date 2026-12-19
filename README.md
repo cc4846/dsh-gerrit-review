@@ -116,20 +116,21 @@ buttons. An empty password box is tested with the stored secret, exactly what Sa
 Until the connection is configured the panel shows a hint pointing at **Settings → Gerrit
 Review**; press **Refresh** after saving.
 
-The section is driven by the plugin's own configuration endpoints, not by DSH's settings
-namespace — a third-party bundle does not get one — so the form is always there and always
-saves. The same form is also reachable from the **Plugins** page through the `gerrit-review`
-row's **Configure** control.
+On DSH versions that provide `configForms`, the section and the **Configure** control use the
+same native form and write to the `gerrit-review` namespace in DSH's settings. Live fields
+(the address, username, password, refresh cadence and reminder switch) apply without a restart.
+Older Hosts without that service keep the plugin-owned form and its saved fallback.
 
-Optional settings are not on the form; they live in the plugin's configuration block
-(`cordis.patch.yml`) and need a plugin restart:
+Other options live in the plugin's configuration block (`cordis.patch.yml`) and need a plugin
+restart. The refresh interval is the exception: the form edits `pollIntervalMs` live, and it
+appears here because the same value can also be set in the config block:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `botAuthors` | `[]` | Accounts treated as automated reviewers, matched against Gerrit username, e-mail and display name. Their comments get an **AI** tag and the *Only unresolved AI comments* button. Empty by default — nothing is assumed. |
 | `defaultQuery` | `is:open` | The query the Search button runs when the box is empty. |
 | `diffLimitLines` | `2000` | How much of a patch the panel renders before it truncates. Hard cap 20000. |
-| `pollIntervalMs` | `180000` | How often an open panel repaints itself, in milliseconds. The Settings form edits it in seconds between 30 and 1800; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
+| `pollIntervalMs` | `180000` | How often an open panel repaints itself, in milliseconds. The Settings form edits this same field in seconds between 30 and 1800 and applies it live; `0` disables automatic refresh and leaves only the Refresh button. A hidden panel backs off to a doubling interval capped at ten minutes. |
 
 ## The review loop
 
@@ -151,7 +152,7 @@ it can pull the full thread after you hand over a summary. It reads; it never wr
 
 ## Requirements
 
-- DSH `>=0.2.2-rc.3 <0.3.0`
+- DSH `>=0.2.2-rc.3 <0.4.0`
 - Node `>=20` (the bundled runtime satisfies this)
 - A Gerrit with the REST API enabled and an HTTP password for your account
 
@@ -170,8 +171,10 @@ it can pull the full thread after you hand over a summary. It reads; it never wr
 - **The "your changes" list is a Gerrit search.** It runs `is:open attention:self`,
   `owner:self`, `reviewer:self` and `cc:self` in one batch, ten rows each. On a Gerrit older
   than 3.3 the *Attention* group reports an error and the other three still load.
-- Tracked changes live in `~/.dsh/gerrit-review/state.json`. All three live in the plugin
-  configuration (a configured `GERRIT_HTTP_PASSWORD` environment variable takes priority).
+- Tracked changes live in `~/.dsh/gerrit-review/state.json`. The address, username and HTTP
+  password live in DSH's plugin configuration (a configured `GERRIT_HTTP_PASSWORD` credential
+  takes priority). On first start, connection settings saved by an older release in that
+  file's `local` section are moved into the DSH profile and the old copy is cleared.
 
 ## Licence
 
